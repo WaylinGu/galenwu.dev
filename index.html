@@ -34,9 +34,20 @@
   .chip:nth-child(3n):hover { transform:rotate(-3deg) scale(1.1); background:var(--pop3); }
   mark { background:linear-gradient(transparent 55%, var(--pop3) 55%); color:inherit; }
   ul { list-style:none; padding:0; margin:0; display:grid; gap:.5rem; font-size:1.35rem; }
-  a { color:var(--fg); font-weight:700; text-decoration:none; border-bottom:3px solid var(--pop); }
-  a:hover, a:focus-visible { background:var(--pop3); outline:none; }
-  @media (prefers-reduced-motion: reduce) { section { transition:none; opacity:1; transform:none; } }
+  a { display:inline-block; color:var(--fg); font-weight:700; text-decoration:none; border-bottom:3px solid var(--pop); transition:transform .2s; }
+  a:hover, a:focus-visible { background:var(--pop3); outline:none; transform:rotate(-4deg) scale(1.08); }
+  li:nth-child(even) > a:hover, li:nth-child(even) > a:focus-visible { transform:rotate(4deg) scale(1.08); }
+  /* The same tilt-and-pop as the name and chips, replayed once as each section appears. */
+  @keyframes wiggle { 0%,100% { transform:none; } 30% { transform:translateY(-4px) rotate(-10deg); } 60% { transform:translateY(-2px) rotate(8deg); } }
+  @keyframes bounce { 0%,100% { transform:scale(1); } 40% { transform:scale(1.6); } 70% { transform:scale(.85); } }
+  h2 .wiggle-letter { display:inline-block; }
+  section.visible h2 .wiggle-letter { animation:wiggle .5s ease-out both; animation-delay:calc(var(--letter-index) * 30ms + .2s); }
+  section.visible .timeline li::before { animation:bounce .5s ease-out both; animation-delay:calc(var(--stop-index) * 120ms + .3s); }
+  @media (prefers-reduced-motion: reduce) {
+    section { transition:none; opacity:1; transform:none; }
+    section.visible h2 .wiggle-letter, section.visible .timeline li::before { animation:none; }
+    a, a:hover, a:focus-visible { transition:none; transform:none; }
+  }
 </style>
 </head>
 <body>
@@ -122,6 +133,21 @@ function scatter() {
 addEventListener("pointermove", e => { pointer.x = e.clientX; pointer.y = e.clientY; });
 addEventListener("pointerleave", () => { pointer.x = pointer.y = -9999; });
 document.querySelector(".name").addEventListener("pointerdown", scatter);
+// Split headings into letters so each can wiggle; the aria-label keeps the heading readable to screen readers.
+document.querySelectorAll("section h2").forEach(heading => {
+  const text = heading.textContent;
+  heading.setAttribute("aria-label", text);
+  heading.textContent = "";
+  [...text].forEach((character, index) => {
+    const letter = document.createElement("span");
+    letter.className = "wiggle-letter";
+    letter.setAttribute("aria-hidden", "true");
+    letter.style.setProperty("--letter-index", index);
+    letter.textContent = character === " " ? "\u00a0" : character;
+    heading.append(letter);
+  });
+});
+document.querySelectorAll(".timeline li").forEach((stop, index) => stop.style.setProperty("--stop-index", index));
 const observer = new IntersectionObserver(entries => entries.forEach(e => e.isIntersecting && e.target.classList.add("visible")), { threshold:.3 });
 document.querySelectorAll("section").forEach(s => observer.observe(s));
 if (!reducedMotion) frame();
