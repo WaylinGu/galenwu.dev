@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galen Wu</title>
+<style>
+  :root { --bg:#fff7e8; --fg:#1d1b26; --dim:#6b6878; --pop:#ff5a5f; --pop2:#2ec4b6; --pop3:#ffbe0b; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+    font:18px/1.55 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; }
+  .hero { height:100vh; display:grid; place-content:center; text-align:center; overflow:hidden; position:relative; }
+  .intro { font-size:clamp(1rem,3vw,1.75rem); font-weight:600; color:var(--dim); margin:0 0 .5rem; letter-spacing:.02em; }
+  .name { font-size:clamp(4rem,19vw,15rem); font-weight:900; letter-spacing:-.05em; line-height:.95; margin:0; user-select:none; }
+  .name .row { display:block; }
+  .letter { display:inline-block; will-change:transform; cursor:default; }
+  .scroll { position:absolute; bottom:1.5rem; left:0; right:0; color:var(--dim); font-size:.85rem; }
+  section { max-width:38rem; margin:0 auto; padding:5rem 1.5rem; opacity:0; transform:translateY(24px);
+    transition:opacity .6s, transform .6s; }
+  section.visible { opacity:1; transform:none; }
+  h2 { font-size:.85rem; text-transform:uppercase; letter-spacing:.15em; color:var(--dim); margin:0 0 .75rem; }
+  p { margin:0; font-size:1.35rem; }
+  mark { background:linear-gradient(transparent 55%, var(--pop3) 55%); color:inherit; }
+  ul { list-style:none; padding:0; margin:0; display:grid; gap:.5rem; font-size:1.35rem; }
+  a { color:var(--fg); font-weight:700; text-decoration:none; border-bottom:3px solid var(--pop); }
+  a:hover, a:focus-visible { background:var(--pop3); outline:none; }
+  @media (prefers-reduced-motion: reduce) { section { transition:none; opacity:1; transform:none; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div>
+  <p class="intro">my name is</p>
+  <h1 class="name" aria-label="My name is Galen Wu"><span class="row" id="first"></span><span class="row" id="last"></span></h1>
+  </div>
+  <p class="scroll">wiggle the letters. click the name. then scroll ↓</p>
+</header>
+<section><h2>Where</h2><p>Portland, OR.</p></section>
+<section><h2>About</h2><p>I'm a software engineer who makes <mark>backend services faster, safer</mark> and a little less mysterious. 5+ years at big-company scale, and always happier building something small and delightful.</p></section>
+<section><h2>Say hi</h2>
+  <ul>
+    <li><a href="https://github.com/WaylinGu">GitHub</a></li>
+    <li><a href="https://www.linkedin.com/in/wugalen/">LinkedIn</a></li>
+    <li><a href="mailto:galen@galenwu.dev">galen@galenwu.dev</a></li>
+  </ul>
+</section>
+<script>
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const colors = ["#ff5a5f", "#2ec4b6", "#ffbe0b", "#1d1b26"];
+const REACH = 160, SPRING = 0.07, DAMPING = 0.8;
+const letters = [];
+function spell(containerId, text) {
+  for (const character of text) {
+    const element = document.createElement("span");
+    element.className = "letter"; element.textContent = character; element.setAttribute("aria-hidden","true");
+    document.getElementById(containerId).append(element);
+    letters.push({ element, x:0, y:0, vx:0, vy:0, rotation:0, spin:0, scale:1 });
+  }
+}
+spell("first","galen"); spell("last","wu");
+let pointer = { x:-9999, y:-9999 }, tick = 0;
+
+function frame() {
+  tick += 0.02;
+  letters.forEach((letter, index) => {
+    const box = letter.element.getBoundingClientRect();
+    const centerX = box.left + box.width/2 - letter.x, centerY = box.top + box.height/2 - letter.y;
+    const dx = centerX - pointer.x, dy = centerY - pointer.y, distance = Math.hypot(dx,dy);
+    let forceX = -letter.x * SPRING, forceY = -letter.y * SPRING + Math.sin(tick + index) * 0.08;
+    let targetScale = 1, targetRotation = Math.sin(tick*0.7 + index) * 2;
+    if (distance < REACH && distance > 0) {
+      const strength = 1 - distance/REACH;
+      forceX += dx/distance * strength * 5; forceY += dy/distance * strength * 5;
+      targetScale = 1 + strength * 0.35; targetRotation = (dx > 0 ? 1 : -1) * strength * 25;
+    }
+    letter.vx = (letter.vx + forceX) * DAMPING; letter.vy = (letter.vy + forceY) * DAMPING;
+    letter.x += letter.vx; letter.y += letter.vy;
+    letter.spin = (letter.spin + (targetRotation - letter.rotation) * 0.15) * DAMPING;
+    letter.rotation += letter.spin;
+    letter.scale += (targetScale - letter.scale) * 0.2;
+    letter.element.style.transform = `translate(${letter.x}px,${letter.y}px) rotate(${letter.rotation}deg) scale(${letter.scale})`;
+  });
+  requestAnimationFrame(frame);
+}
+
+function scatter() {
+  letters.forEach(letter => {
+    letter.vx += (Math.random() - .5) * 90; letter.vy += -30 - Math.random() * 60; letter.spin += (Math.random() - .5) * 40;
+    letter.element.style.color = colors[Math.floor(Math.random() * colors.length)];
+  });
+}
+
+addEventListener("pointermove", e => { pointer.x = e.clientX; pointer.y = e.clientY; });
+addEventListener("pointerleave", () => { pointer.x = pointer.y = -9999; });
+document.querySelector(".name").addEventListener("pointerdown", scatter);
+const observer = new IntersectionObserver(entries => entries.forEach(e => e.isIntersecting && e.target.classList.add("visible")), { threshold:.3 });
+document.querySelectorAll("section").forEach(s => observer.observe(s));
+if (!reducedMotion) frame();
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galen Wu</title>
+<style>
+  :root { --bg:#0e0f14; --fg:#f4f1ea; --dim:#9a9aa8; --accent:#ffb347; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--fg);
+    font:16px/1.5 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; overflow:hidden; }
+  canvas { position:fixed; inset:0; width:100%; height:100%; }
+  main { position:relative; z-index:1; min-height:100%; display:grid; place-content:center;
+    padding:2rem; text-align:center; pointer-events:none; }
+  h1 { margin:0; font-size:clamp(3rem,11vw,8rem); letter-spacing:-.04em; line-height:1; }
+  h1 span { color:var(--accent); }
+  .where { color:var(--dim); margin:.5rem 0 1.25rem; }
+  .bio { max-width:34rem; margin:0 auto 1.5rem; }
+  nav { display:flex; gap:1.25rem; justify-content:center; flex-wrap:wrap; pointer-events:auto; }
+  a { color:var(--fg); text-decoration:none; border-bottom:2px solid var(--accent); padding-bottom:1px; }
+  a:hover, a:focus-visible { color:var(--accent); outline:none; }
+  .hint { position:fixed; bottom:1rem; left:0; right:0; text-align:center; color:var(--dim); font-size:.8rem; z-index:1; }
+</style>
+</head>
+<body>
+<canvas id="field" aria-hidden="true"></canvas>
+<main>
+  <h1>galen<span>.</span>wu</h1>
+  <p class="where">Portland, OR</p>
+  <p class="bio">Software engineer who likes making backend services faster, safer and a little less mysterious. I've spent 5+ years at big-company scale, and I like small, playful things too.</p>
+  <nav>
+    <a href="https://github.com/WaylinGu">GitHub</a>
+    <a href="https://www.linkedin.com/in/wugalen/">LinkedIn</a>
+    <a href="mailto:galen@galenwu.dev">galen@galenwu.dev</a>
+  </nav>
+</main>
+<p class="hint">move your cursor. click anywhere.</p>
+<script>
+const canvas = document.getElementById("field");
+const context = canvas.getContext("2d");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SPACING = 28, PUSH_RADIUS = 130, SPRING = 0.08, DAMPING = 0.82;
+let dots = [], ripples = [], pointer = { x:-9999, y:-9999 }, width, height, pixelRatio;
+
+function buildGrid() {
+  pixelRatio = devicePixelRatio || 1;
+  width = innerWidth; height = innerHeight;
+  canvas.width = width * pixelRatio; canvas.height = height * pixelRatio;
+  context.setTransform(pixelRatio,0,0,pixelRatio,0,0);
+  dots = [];
+  for (let y = SPACING/2; y < height; y += SPACING)
+    for (let x = SPACING/2; x < width; x += SPACING)
+      dots.push({ homeX:x, homeY:y, x, y, vx:0, vy:0 });
+}
+
+function frame() {
+  context.clearRect(0,0,width,height);
+  for (const ripple of ripples) ripple.radius += 7;
+  ripples = ripples.filter(r => r.radius < Math.hypot(width,height));
+  for (const dot of dots) {
+    let forceX = (dot.homeX - dot.x) * SPRING, forceY = (dot.homeY - dot.y) * SPRING;
+    const dx = dot.x - pointer.x, dy = dot.y - pointer.y, distance = Math.hypot(dx,dy);
+    if (distance < PUSH_RADIUS && distance > 0) {
+      const strength = (1 - distance/PUSH_RADIUS) * 4;
+      forceX += dx/distance * strength; forceY += dy/distance * strength;
+    }
+    let glow = 0;
+    for (const ripple of ripples) {
+      const fromCenter = Math.hypot(dot.homeX-ripple.x, dot.homeY-ripple.y);
+      const band = Math.abs(fromCenter - ripple.radius);
+      if (band < 40) {
+        const wave = (1 - band/40) * 6;
+        forceX += (dot.homeX-ripple.x)/fromCenter * wave; forceY += (dot.homeY-ripple.y)/fromCenter * wave;
+        glow = Math.max(glow, 1 - band/40);
+      }
+    }
+    dot.vx = (dot.vx + forceX) * DAMPING; dot.vy = (dot.vy + forceY) * DAMPING;
+    dot.x += dot.vx; dot.y += dot.vy;
+    const displacement = Math.min(1, Math.hypot(dot.x-dot.homeX, dot.y-dot.homeY)/30);
+    const warmth = Math.max(displacement, glow);
+    context.fillStyle = warmth > 0.05 ? `rgba(255,179,71,${0.25+warmth*0.75})` : "rgba(154,154,168,.35)";
+    context.beginPath(); context.arc(dot.x, dot.y, 1.6 + warmth*2.2, 0, 6.283); context.fill();
+  }
+  requestAnimationFrame(frame);
+}
+
+addEventListener("pointermove", e => { pointer.x = e.clientX; pointer.y = e.clientY; });
+addEventListener("pointerleave", () => { pointer.x = pointer.y = -9999; });
+addEventListener("pointerdown", e => { if (!e.target.closest("a")) ripples.push({ x:e.clientX, y:e.clientY, radius:0 }); });
+addEventListener("resize", buildGrid);
+buildGrid();
+if (reducedMotion) { // draw a still grid, skip the animation
+  context.fillStyle = "rgba(154,154,168,.35)";
+  for (const dot of dots) { context.beginPath(); context.arc(dot.x, dot.y, 1.6, 0, 6.283); context.fill(); }
+} else frame();
+</script>
+</body>
+</html>
