@@ -65,6 +65,8 @@
   @media (prefers-reduced-motion: reduce) { .portland .tree, .portland .cloud, .portland .raindrop { animation:none; } }
   .about { display:flex; gap:3rem; align-items:center; flex-wrap:wrap; }
   .about p { flex:1; min-width:15rem; }
+  /* On phones the photos stack above the bio, so center them instead of leaving them at the left edge. */
+  @media (max-width: 40rem) { .about { flex-direction:column; align-items:center; gap:2.5rem; } .about p { min-width:0; } }
   /* A pile of snapshots, like photos stuck to the fridge. Clicking tosses the top one to the back. */
   .photo-pile { display:flex; flex-direction:column; align-items:center; gap:1.9rem; }
   .photo-stack { display:grid; width:13rem; cursor:pointer; }
