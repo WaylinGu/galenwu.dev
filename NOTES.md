@@ -7,6 +7,14 @@ How the pieces are wired, so a later session doesn't depend on chat history. No 
 - Custom domain `galenwu.dev`, HTTPS enforced. The repository variable `VITE_CONVEX_URL` holds the production Convex URL for the build.
 - DNS is at Squarespace: four `A` records on `@` for GitHub Pages and a `www` CNAME to `waylingu.github.io`.
 
+## Analytics
+- Umami Cloud (free Hobby plan) on `index.html` and `404.html`, limited to the `galenwu.dev` domain so local previews don't count. Cookie-free; visit data is stored by Umami.
+- Custom events: `name-scatter`, `photo-toss`, `link-click` (with `link` = github, linkedin or email), `404-scatter`. The pantry isn't tracked.
+
+## Photos
+- Cropped to 4:5, resized to 800×1000 WebP, and stripped of all metadata (location, camera) before committing. Recipe: `magick <original> -auto-orient -crop <box> +repage -resize 800x1000 -strip -quality 80 photo-<name>.webp`.
+- Originals stay out of the repo.
+
 ## Email
 - `galen@galenwu.dev` forwards to a personal inbox through Squarespace email forwarding (Mailgun MX records).
 

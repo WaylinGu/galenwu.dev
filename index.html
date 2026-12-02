@@ -48,6 +48,7 @@
   .chip:nth-child(3n):hover { transform:rotate(-3deg) scale(1.1); background:var(--pop3); }
   .where { display:flex; gap:2.5rem; align-items:center; flex-wrap:wrap; }
   .where p { flex:1; min-width:12rem; }
+  @media (max-width: 40rem) { .where { flex-direction:column; align-items:center; gap:1.5rem; } .where p { min-width:0; align-self:stretch; } }
   .portland { width:20rem; max-width:100%; height:auto; overflow:visible; }
   .portland .tree { transform-box:fill-box; transform-origin:50% 100%; animation:sway 3.5s ease-in-out infinite; }
   .portland .tree:nth-of-type(2n) { animation-duration:4.2s; animation-delay:-1s; }
@@ -183,15 +184,17 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const colors = ["#ff5a5f", "#2ec4b6", "#ffbe0b", "#1d1b26"];
 const REACH = 160, SPRING = 0.07, DAMPING = 0.8;
 const letters = [];
-function spell(containerId, text) {
-  for (const character of text) {
+// Starting colors match the link preview image: a red "a", a teal "n" and a yellow "u".
+function spell(containerId, text, startingColors = {}) {
+  [...text].forEach((character, index) => {
     const element = document.createElement("span");
     element.className = "letter"; element.textContent = character; element.setAttribute("aria-hidden","true");
+    if (startingColors[index]) element.style.color = startingColors[index];
     document.getElementById(containerId).append(element);
     letters.push({ element, x:0, y:0, vx:0, vy:0, rotation:0, spin:0, scale:1 });
-  }
+  });
 }
-spell("first","galen"); spell("last","wu");
+spell("first","galen", { 1:"var(--pop)", 4:"var(--pop2)" }); spell("last","wu", { 1:"var(--pop3)" });
 let pointer = { x:-9999, y:-9999 }, tick = 0;
 
 // The name only animates while the hero is on screen, so a scrolled page doesn't burn battery.
