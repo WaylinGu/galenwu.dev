@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Not found · Galen Wu</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+  :root { --bg:#fff7e8; --fg:#1d1b26; --dim:#6b6878; --pop:#ff5a5f; --pop2:#2ec4b6; --pop3:#ffbe0b; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--fg);
+    font:18px/1.55 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; }
+  main { height:100%; display:grid; place-content:center; text-align:center; padding:1.5rem; }
+  h1 { margin:0; font-size:clamp(6rem,30vw,16rem); font-weight:900; letter-spacing:-.05em; line-height:1; user-select:none; cursor:pointer; }
+  h1 span { display:inline-block; }
+  h1 span:nth-child(1) { color:var(--pop); }
+  h1 span:nth-child(2) { color:var(--pop2); }
+  h1 span:nth-child(3) { color:var(--pop3); }
+  p { font-size:1.35rem; margin:.5rem 0 1.5rem; }
+  a { display:inline-block; color:var(--fg); font-weight:700; text-decoration:none; border-bottom:3px solid var(--pop); transition:transform .2s; }
+  a:hover, a:focus-visible { background:var(--pop3); outline:none; transform:rotate(-4deg) scale(1.08); }
+  @media (prefers-reduced-motion: reduce) { a, a:hover, a:focus-visible { transition:none; transform:none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1 aria-label="404"><span aria-hidden="true">4</span><span aria-hidden="true">0</span><span aria-hidden="true">4</span></h1>
+  <p>This page wandered off. The digits are still looking for it.</p>
+  <p><a href="/">take me home</a></p>
+</main>
+<script>
+// The digits dangle and wobble on their own, scatter on click, and wiggle when the cursor passes.
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const digits = [...document.querySelectorAll("h1 span")];
+  const wobbleKeyframes = [
+    { transform:"rotate(0deg)" }, { transform:"rotate(-10deg) translateY(-6px)" },
+    { transform:"rotate(8deg) translateY(4px)" }, { transform:"rotate(0deg)" },
+  ];
+  digits.forEach((digit, index) => {
+    digit.animate(wobbleKeyframes, { duration:2400 + index * 300, iterations:Infinity, easing:"ease-in-out", delay:index * -700 });
+    digit.addEventListener("pointerenter", () => digit.animate(
+      [{ transform:"none" }, { transform:"translateY(-20px) rotate(-18deg) scale(1.2)", offset:.35 }, { transform:"none" }],
+      { duration:450, easing:"ease-out", composite:"add" }));
+  });
+  document.querySelector("h1").addEventListener("pointerdown", () => digits.forEach(digit => digit.animate(
+    [{ transform:"none" },
+     { transform:`translate(${(Math.random() - .5) * 300}px, ${-80 - Math.random() * 120}px) rotate(${(Math.random() - .5) * 360}deg)`, offset:.4 },
+     { transform:"none" }],
+    { duration:900, easing:"cubic-bezier(.2,.8,.3,1)", composite:"add" })));
+}
+</script>
+</body>
+</html>

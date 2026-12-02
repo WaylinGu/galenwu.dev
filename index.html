@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Galen Wu</title>
+<meta name="description" content="Galen Wu is a software engineer in Portland, OR. Come wiggle some letters.">
+<link rel="canonical" href="https://galenwu.dev/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://galenwu.dev/">
+<meta property="og:title" content="Galen Wu">
+<meta property="og:description" content="Software engineer in Portland, OR. Come wiggle some letters.">
+<meta property="og:image" content="https://galenwu.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="my name is galen wu, in big colorful tilted letters">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root { --bg:#fff7e8; --fg:#1d1b26; --dim:#6b6878; --pop:#ff5a5f; --pop2:#2ec4b6; --pop3:#ffbe0b; }
   * { box-sizing:border-box; }
@@ -84,7 +96,7 @@
   <ul>
     <li><a href="https://github.com/WaylinGu">GitHub</a></li>
     <li><a href="https://www.linkedin.com/in/wugalen/">LinkedIn</a></li>
-    <li><a href="mailto:galen@galenwu.dev">galen@galenwu.dev</a></li>
+    <li><a id="email-link" data-email-user="galen" data-email-domain="galenwu.dev">galen [at] galenwu [dot] dev</a></li>
   </ul>
 </section>
 <script>
@@ -103,7 +115,13 @@ function spell(containerId, text) {
 spell("first","galen"); spell("last","wu");
 let pointer = { x:-9999, y:-9999 }, tick = 0;
 
+// The name only animates while the hero is on screen, so a scrolled page doesn't burn battery.
+let heroIsVisible = true, frameIsScheduled = false;
+function scheduleFrame() {
+  if (heroIsVisible && !frameIsScheduled) { frameIsScheduled = true; requestAnimationFrame(frame); }
+}
 function frame() {
+  frameIsScheduled = false;
   tick += 0.02;
   letters.forEach((letter, index) => {
     const box = letter.element.getBoundingClientRect();
@@ -123,7 +141,7 @@ function frame() {
     letter.scale += (targetScale - letter.scale) * 0.2;
     letter.element.style.transform = `translate(${letter.x}px,${letter.y}px) rotate(${letter.rotation}deg) scale(${letter.scale})`;
   });
-  requestAnimationFrame(frame);
+  scheduleFrame();
 }
 
 function scatter() {
@@ -153,8 +171,16 @@ document.querySelectorAll("section h2, .timeline h3").forEach(heading => {
 document.querySelectorAll(".timeline li").forEach((stop, index) => stop.style.setProperty("--stop-index", index));
 const observer = new IntersectionObserver(entries => entries.forEach(e => e.isIntersecting && e.target.classList.add("visible")), { threshold:.3 });
 document.querySelectorAll("section").forEach(s => observer.observe(s));
+// Built in script so the plain address never appears in the HTML that scrapers read.
+const emailLink = document.getElementById("email-link");
+const emailAddress = `${emailLink.dataset.emailUser}@${emailLink.dataset.emailDomain}`;
+emailLink.href = `mailto:${emailAddress}`;
+emailLink.textContent = emailAddress;
+
 if (!reducedMotion) {
-  frame();
+  new IntersectionObserver(([entry]) => { heroIsVisible = entry.isIntersecting; scheduleFrame(); })
+    .observe(document.querySelector(".hero"));
+  scheduleFrame();
   // Web Animations run on top of the CSS reveal animation, so a hover wiggle never restarts the reveal.
   const wiggleKeyframes = [
     { transform:"none" },
