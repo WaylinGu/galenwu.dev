@@ -21,6 +21,17 @@
   section.visible { opacity:1; transform:none; }
   h2 { font-size:.85rem; text-transform:uppercase; letter-spacing:.15em; color:var(--dim); margin:0 0 .75rem; }
   p { margin:0; font-size:1.35rem; }
+  .timeline { list-style:none; padding:0 0 0 1.5rem; margin:0; border-left:3px dashed var(--fg); display:grid; gap:2rem; font-size:1.1rem; }
+  .timeline li { position:relative; }
+  .timeline li::before { content:""; position:absolute; left:calc(-1.5rem - 10px); top:.35rem; width:14px; height:14px; border-radius:50%; background:var(--dot); border:3px solid var(--fg); }
+  .timeline h3 { margin:0; font-size:1.3rem; }
+  .timeline .when { color:var(--dim); font-size:.9rem; margin:0 0 .35rem; }
+  .timeline p:not(.when) { font-size:1.1rem; }
+  .chips { display:flex; flex-wrap:wrap; gap:.5rem; }
+  .chip { padding:.3rem .8rem; border:2px solid var(--fg); border-radius:999px; background:#fff; font-size:1rem; font-weight:600; transition:transform .2s; }
+  .chip:nth-child(3n+1):hover { transform:rotate(-6deg) scale(1.1); background:var(--pop); color:#fff; }
+  .chip:nth-child(3n+2):hover { transform:rotate(5deg) scale(1.1); background:var(--pop2); color:#fff; }
+  .chip:nth-child(3n):hover { transform:rotate(-3deg) scale(1.1); background:var(--pop3); }
   mark { background:linear-gradient(transparent 55%, var(--pop3) 55%); color:inherit; }
   ul { list-style:none; padding:0; margin:0; display:grid; gap:.5rem; font-size:1.35rem; }
   a { color:var(--fg); font-weight:700; text-decoration:none; border-bottom:3px solid var(--pop); }
@@ -38,6 +49,23 @@
 </header>
 <section><h2>Where</h2><p>Portland, OR.</p></section>
 <section><h2>About</h2><p>I'm a software engineer who makes <mark>backend services faster, safer</mark> and a little less mysterious. 5+ years at big-company scale, and always happier building something small and delightful.</p></section>
+<section><h2>Where I've been</h2>
+  <ul class="timeline">
+    <li style="--dot:var(--pop)"><h3>Amazon</h3><p class="when">Software Engineer II · Portland · 2023 to now</p>
+      <p>I hunt down slow requests and make them <mark>40% faster</mark> at the tail. I also add the tracing that makes on-call boring, and automate the tedious stuff (over half of one kind of support work, so far).</p></li>
+    <li style="--dot:var(--pop2)"><h3>Amazon</h3><p class="when">Software Engineer I · Bellevue · 2021 to 2023</p>
+      <p>Led a cross-team privacy feature used by millions, wrote a lot of design docs, and reviewed 90+ pull requests without making anyone cry.</p></li>
+    <li style="--dot:var(--pop3)"><h3>Keysight Technologies</h3><p class="when">R&amp;D Engineer · Santa Clara · 2019 to 2021</p>
+      <p>Wrote hardware tests in C# and Verilog, built a test rack out of a parts list, and talked the team into Git and CI.</p></li>
+    <li style="--dot:var(--bg)"><h3>Cal Poly San Luis Obispo</h3><p class="when">B.S. Computer Engineering · 2018</p>
+      <p>Where I learned computers are just very fast rocks we tricked into thinking.</p></li>
+  </ul>
+</section>
+<section><h2>Stuff I reach for</h2>
+  <div class="chips">
+    <span class="chip">TypeScript</span><span class="chip">Java</span><span class="chip">Python</span><span class="chip">Node.js</span><span class="chip">React</span><span class="chip">AWS</span><span class="chip">Docker</span><span class="chip">OpenTelemetry</span><span class="chip">C#</span><span class="chip">C</span><span class="chip">Verilog</span>
+  </div>
+</section>
 <section><h2>Say hi</h2>
   <ul>
     <li><a href="https://github.com/WaylinGu">GitHub</a></li>
