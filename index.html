@@ -40,7 +40,10 @@
   /* The same tilt-and-pop as the name and chips, replayed once as each section appears. */
   @keyframes wiggle { 0%,100% { transform:none; } 30% { transform:translateY(-4px) rotate(-10deg); } 60% { transform:translateY(-2px) rotate(8deg); } }
   @keyframes bounce { 0%,100% { transform:scale(1); } 40% { transform:scale(1.6); } 70% { transform:scale(.85); } }
-  h2 .wiggle-letter { display:inline-block; }
+  h2 .wiggle-letter, .timeline h3 .wiggle-letter, mark { display:inline-block; }
+  .cursor-blob { position:fixed; left:0; top:0; width:22px; height:22px; margin:-11px 0 0 -11px; border-radius:50%;
+    background:var(--pop); opacity:.55; pointer-events:none; z-index:10; mix-blend-mode:multiply; transition:width .2s, height .2s, margin .2s, background .2s; }
+  .cursor-blob.over-link { width:48px; height:48px; margin:-24px 0 0 -24px; background:var(--pop3); }
   section.visible h2 .wiggle-letter { animation:wiggle .5s ease-out both; animation-delay:calc(var(--letter-index) * 30ms + .2s); }
   section.visible .timeline li::before { animation:bounce .5s ease-out both; animation-delay:calc(var(--stop-index) * 120ms + .3s); }
   @media (prefers-reduced-motion: reduce) {
@@ -134,7 +137,7 @@ addEventListener("pointermove", e => { pointer.x = e.clientX; pointer.y = e.clie
 addEventListener("pointerleave", () => { pointer.x = pointer.y = -9999; });
 document.querySelector(".name").addEventListener("pointerdown", scatter);
 // Split headings into letters so each can wiggle; the aria-label keeps the heading readable to screen readers.
-document.querySelectorAll("section h2").forEach(heading => {
+document.querySelectorAll("section h2, .timeline h3").forEach(heading => {
   const text = heading.textContent;
   heading.setAttribute("aria-label", text);
   heading.textContent = "";
@@ -150,7 +153,53 @@ document.querySelectorAll("section h2").forEach(heading => {
 document.querySelectorAll(".timeline li").forEach((stop, index) => stop.style.setProperty("--stop-index", index));
 const observer = new IntersectionObserver(entries => entries.forEach(e => e.isIntersecting && e.target.classList.add("visible")), { threshold:.3 });
 document.querySelectorAll("section").forEach(s => observer.observe(s));
-if (!reducedMotion) frame();
+if (!reducedMotion) {
+  frame();
+  // Web Animations run on top of the CSS reveal animation, so a hover wiggle never restarts the reveal.
+  const wiggleKeyframes = [
+    { transform:"none" },
+    { transform:"translateY(-5px) rotate(-12deg) scale(1.15)", offset:.3 },
+    { transform:"translateY(-2px) rotate(9deg) scale(1.05)", offset:.6 },
+    { transform:"none" },
+  ];
+  const runningWiggles = new WeakMap();
+  function wiggleElement(element, pseudoElement) {
+    const key = pseudoElement ? element.querySelector("h3") ?? element : element;
+    if (runningWiggles.get(key)?.playState === "running") return;
+    const keyframes = pseudoElement
+      ? [{ transform:"scale(1)" }, { transform:"scale(1.7)", offset:.4 }, { transform:"scale(.85)", offset:.7 }, { transform:"scale(1)" }]
+      : wiggleKeyframes;
+    runningWiggles.set(key, element.animate(keyframes, { duration:450, easing:"ease-out", pseudoElement }));
+  }
+  // Letters wiggle as the cursor sweeps across them, so dragging over a heading makes a ripple.
+  document.querySelectorAll("section .wiggle-letter, mark").forEach(element =>
+    element.addEventListener("pointerenter", () => wiggleElement(element)));
+  // Hovering a timeline stop bounces its dot.
+  document.querySelectorAll(".timeline li").forEach(stop =>
+    stop.addEventListener("pointerenter", () => wiggleElement(stop, "::before")));
+
+  // A soft blob trails the cursor, squishes in the direction it moves, and swells over links and chips.
+  if (matchMedia("(pointer: fine)").matches) {
+    const blob = document.createElement("div");
+    blob.className = "cursor-blob";
+    blob.setAttribute("aria-hidden", "true");
+    document.body.append(blob);
+    let blobX = innerWidth / 2, blobY = innerHeight / 2, targetX = blobX, targetY = blobY, blobHidden = true;
+    addEventListener("pointermove", e => { targetX = e.clientX; targetY = e.clientY; blobHidden = false; });
+    document.documentElement.addEventListener("pointerleave", () => { blobHidden = true; });
+    addEventListener("pointerover", e => blob.classList.toggle("over-link", !!e.target.closest("a, .chip")));
+    (function moveBlob() {
+      const stepX = (targetX - blobX) * .2, stepY = (targetY - blobY) * .2;
+      blobX += stepX; blobY += stepY;
+      const speed = Math.min(Math.hypot(stepX, stepY), 30);
+      const stretch = 1 + speed / 40;
+      const angle = Math.atan2(stepY, stepX);
+      blob.style.opacity = blobHidden ? "0" : "";
+      blob.style.transform = `translate(${blobX}px,${blobY}px) rotate(${angle}rad) scale(${stretch},${1 / stretch})`;
+      requestAnimationFrame(moveBlob);
+    })();
+  }
+}
 </script>
 </body>
 </html>
