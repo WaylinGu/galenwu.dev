@@ -44,6 +44,39 @@
   .chip:nth-child(3n+1):hover { transform:rotate(-6deg) scale(1.1); background:var(--pop); color:#fff; }
   .chip:nth-child(3n+2):hover { transform:rotate(5deg) scale(1.1); background:var(--pop2); color:#fff; }
   .chip:nth-child(3n):hover { transform:rotate(-3deg) scale(1.1); background:var(--pop3); }
+  .where { display:flex; gap:2.5rem; align-items:center; flex-wrap:wrap; }
+  .where p { flex:1; min-width:12rem; }
+  .portland { width:20rem; max-width:100%; height:auto; overflow:visible; }
+  .portland .tree { transform-box:fill-box; transform-origin:50% 100%; animation:sway 3.5s ease-in-out infinite; }
+  .portland .tree:nth-of-type(2n) { animation-duration:4.2s; animation-delay:-1s; }
+  .portland .cloud { animation:drift 7s ease-in-out infinite; }
+  .portland .raindrop { animation:rain 1.4s linear infinite; }
+  .portland .raindrop:nth-of-type(2) { animation-delay:-.5s; }
+  .portland .raindrop:nth-of-type(3) { animation-delay:-.9s; }
+  .portland .raindrop:nth-of-type(4) { animation-delay:-.3s; }
+  /* Hovering brews a proper Portland downpour. */
+  .portland:hover .raindrop { animation-duration:.45s; }
+  .portland:hover .tree { animation-duration:1s; }
+  @keyframes sway { 0%,100% { transform:rotate(-3deg); } 50% { transform:rotate(3deg); } }
+  @keyframes drift { 0%,100% { transform:translateX(0); } 50% { transform:translateX(16px); } }
+  @keyframes rain { 0% { transform:translateY(-4px); opacity:0; } 20% { opacity:1; } 100% { transform:translateY(30px); opacity:0; } }
+  @media (prefers-reduced-motion: reduce) { .portland .tree, .portland .cloud, .portland .raindrop { animation:none; } }
+  .about { display:flex; gap:3rem; align-items:center; flex-wrap:wrap; }
+  .about p { flex:1; min-width:15rem; }
+  /* A pile of snapshots, like photos stuck to the fridge. Clicking tosses the top one to the back. */
+  .photo-pile { display:flex; flex-direction:column; align-items:center; gap:1.9rem; }
+  .photo-stack { display:grid; width:13rem; cursor:pointer; }
+  .snapshot { grid-area:1 / 1; align-self:start; margin:0; padding:.6rem .6rem 0; background:#fff; border:3px solid var(--fg); border-radius:.6rem;
+    box-shadow:6px 6px 0 var(--pop2); transition:transform .35s ease-out; }
+  .snapshot img { display:block; width:100%; height:auto; border-radius:.3rem; }
+  .snapshot figcaption { font-size:.85rem; color:var(--dim); text-align:center; padding:.4rem 0 .5rem; }
+  .next-photo { font:inherit; font-size:.85rem; font-weight:700; color:var(--fg); background:none; border:0; border-bottom:3px solid var(--pop2); padding:0; cursor:pointer; }
+  .next-photo:hover, .next-photo:focus-visible { background:var(--pop3); outline:none; }
+  .facts { list-style:none; padding:0; margin:0; display:grid; gap:.75rem; }
+  .facts li { padding:.75rem 1rem; background:#fff; border:3px solid var(--fg); border-radius:.8rem; font-size:1.1rem; transition:transform .2s; }
+  .facts li:nth-child(odd):hover { transform:rotate(-1.5deg) scale(1.02); box-shadow:5px 5px 0 var(--pop); }
+  .facts li:nth-child(even):hover { transform:rotate(1.5deg) scale(1.02); box-shadow:5px 5px 0 var(--pop2); }
+  @media (prefers-reduced-motion: reduce) { .snapshot, .facts li { transition:none; } .facts li:hover { transform:none !important; } }
   mark { background:linear-gradient(transparent 55%, var(--pop3) 55%); color:inherit; }
   ul { list-style:none; padding:0; margin:0; display:grid; gap:.5rem; font-size:1.35rem; }
   a { display:inline-block; color:var(--fg); font-weight:700; text-decoration:none; border-bottom:3px solid var(--pop); transition:transform .2s; }
@@ -52,7 +85,7 @@
   /* The same tilt-and-pop as the name and chips, replayed once as each section appears. */
   @keyframes wiggle { 0%,100% { transform:none; } 30% { transform:translateY(-4px) rotate(-10deg); } 60% { transform:translateY(-2px) rotate(8deg); } }
   @keyframes bounce { 0%,100% { transform:scale(1); } 40% { transform:scale(1.6); } 70% { transform:scale(.85); } }
-  h2 .wiggle-letter, .timeline h3 .wiggle-letter, mark { display:inline-block; }
+  h2 .wiggle-letter, .timeline h3 .wiggle-letter, .mark-word { display:inline-block; }
   .cursor-blob { position:fixed; left:0; top:0; width:22px; height:22px; margin:-11px 0 0 -11px; border-radius:50%;
     background:var(--pop); opacity:.55; pointer-events:none; z-index:10; mix-blend-mode:multiply; transition:width .2s, height .2s, margin .2s, background .2s; }
   .cursor-blob.over-link { width:48px; height:48px; margin:-24px 0 0 -24px; background:var(--pop3); }
@@ -73,23 +106,65 @@
   </div>
   <p class="scroll">wiggle the letters. click the name. then scroll ↓</p>
 </header>
-<section><h2>Where</h2><p>Portland, OR.</p></section>
-<section><h2>About</h2><p>I'm a software engineer who makes <mark>backend services faster, safer</mark> and a little less mysterious. 5+ years at big-company scale, and always happier building something small and delightful.</p></section>
+<section><h2>Where</h2><div class="where">
+  <p>Portland, OR. Land of rain, tall trees, bridges and a volcano that's (probably) asleep.</p>
+  <svg class="portland" viewBox="0 0 320 170" role="img" aria-label="A cartoon Portland: snowy Mount Hood, pine trees, a red arch bridge and a rain cloud">
+    <g stroke="#1d1b26" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M92 158 L165 38 L238 158 Z" fill="#a39fbf"/>
+      <path d="M143 70 L165 38 L187 70 L176 64 L167 72 L157 63 Z" fill="#fff"/>
+      <path d="M10 148 Q80 126 160 140 T310 146 L310 160 L10 160 Z" fill="#2ec4b6"/>
+      <path d="M200 150 Q245 104 290 150" fill="none" stroke="#ff5a5f" stroke-width="5"/>
+      <path d="M196 150 L294 150" />
+      <path d="M222 128 L222 150 M245 117 L245 150 M268 128 L268 150" stroke-width="2"/>
+      <g class="tree"><path d="M40 150 L58 150 L49 96 Z" fill="#1f7a5c"/></g>
+      <g class="tree"><path d="M60 152 L82 152 L71 84 Z" fill="#2a9d6f"/></g>
+      <g class="tree"><path d="M84 152 L100 152 L92 108 Z" fill="#1f7a5c"/></g>
+      <g class="cloud">
+        <path d="M44 46 a14 14 0 0 1 22 -14 a18 18 0 0 1 32 4 a12 12 0 0 1 4 24 L48 60 a12 12 0 0 1 -4 -14 Z" fill="#fff"/>
+        <path class="raindrop" d="M58 68 l-3 8" stroke="#2ec4b6"/>
+        <path class="raindrop" d="M72 68 l-3 8" stroke="#2ec4b6"/>
+        <path class="raindrop" d="M86 68 l-3 8" stroke="#2ec4b6"/>
+        <path class="raindrop" d="M100 66 l-3 8" stroke="#2ec4b6"/>
+      </g>
+      <circle cx="285" cy="34" r="12" fill="#ffbe0b"/>
+    </g>
+  </svg>
+</div></section>
+<section><h2>About</h2><div class="about">
+  <div class="photo-pile">
+    <div class="photo-stack" id="photo-stack" role="group" aria-roledescription="slideshow" aria-label="Photos of Galen">
+      <figure class="snapshot"><img src="photo-mishka.webp" width="800" height="1000" alt="Galen in a denim bucket hat, holding Mishka, a fluffy white cat wearing a tiny bucket hat of her own" loading="lazy"><figcaption>me and Mishka with our hats</figcaption></figure>
+      <figure class="snapshot"><img src="photo-luka.webp" width="800" height="1000" alt="Galen holding up a pink and gold K/DA card game playmat while Luka, a gray tabby, watches from a stool" loading="lazy"><figcaption>Luka, unimpressed by my new K/DA playmat.</figcaption></figure>
+      <figure class="snapshot"><img src="photo-hike.webp" width="800" height="1000" alt="Galen with his eyes closed and smiling, chest-deep in wildflowers in a pine forest" loading="lazy"><figcaption>touching grass, as prescribed.</figcaption></figure>
+    </div>
+    <button type="button" class="next-photo" id="next-photo">next photo ↻</button>
+  </div>
+  <p>I'm a software engineer who makes <mark>backend services faster, safer</mark> and a little less mysterious. These days I work on the web side of <mark>Kiro</mark>, an AI coding tool, and spend a lot of time arguing with agents (politely). 7+ years at big-company scale, and always happier building something small and delightful.</p>
+</div></section>
+<section><h2>Fun facts</h2>
+  <ul class="facts">
+    <li>🎵 I listened to <mark>"Orinoco Flow" by Enya</mark> over 200 times in 2018. Sail away, sail away, sail away.</li>
+    <li>💪 I can click my elbow. Ask me in person.</li>
+    <li>🐈 I have two cats, <mark>Luka</mark> and <mark>Mishka</mark>.</li>
+  </ul>
+</section>
 <section><h2>Where I've been</h2>
   <ul class="timeline">
-    <li style="--dot:var(--pop)"><h3>Amazon</h3><p class="when">Software Engineer II · Portland · 2023 to now</p>
-      <p>I hunt down slow requests and make them <mark>40% faster</mark> at the tail. I also add the tracing that makes on-call boring, and automate the tedious stuff (over half of one kind of support work, so far).</p></li>
-    <li style="--dot:var(--pop2)"><h3>Amazon</h3><p class="when">Software Engineer I · Bellevue · 2021 to 2023</p>
+    <li style="--dot:var(--pop)"><h3>AWS</h3><p class="when">Software Engineer II · Portland · October 2026 to now</p>
+      <p>I'm on the web team for <mark>Kiro</mark>, AWS's AI coding tool. I build the web side, not the IDE itself, but I do use it a lot.</p></li>
+    <li style="--dot:var(--pop2)"><h3>Amazon</h3><p class="when">Software Engineer II · Portland · 2023 to April 2026</p>
+      <p>Hunted down slow requests and made them <mark>40% faster</mark> at the tail, added the tracing that made on-call boring, and automated over half of one kind of tedious support work.</p></li>
+    <li style="--dot:var(--pop3)"><h3>Amazon</h3><p class="when">Software Engineer I · Bellevue · 2021 to 2023</p>
       <p>Led a cross-team privacy feature used by millions, wrote a lot of design docs, and reviewed 90+ pull requests without making anyone cry.</p></li>
-    <li style="--dot:var(--pop3)"><h3>Keysight Technologies</h3><p class="when">R&amp;D Engineer · Santa Clara · 2019 to 2021</p>
-      <p>Wrote hardware tests in C# and Verilog, built a test rack out of a parts list, and talked the team into Git and CI.</p></li>
+    <li style="--dot:var(--pop)"><h3>Keysight Technologies</h3><p class="when">R&amp;D Engineer · Santa Clara · 2019 to 2021</p>
+      <p>Designed and built a hardware test rack from scratch, wrote validation tests in C# and Verilog, and talked the team into Git and CI.</p></li>
     <li style="--dot:var(--bg)"><h3>Cal Poly San Luis Obispo</h3><p class="when">B.S. Computer Engineering · 2018</p>
-      <p>Where I learned computers are just very fast rocks we tricked into thinking.</p></li>
+      <p>Where I fell in love with both electrical engineering and coding. Now I can never decide on a side project, let alone finish one.</p></li>
   </ul>
 </section>
 <section><h2>Stuff I reach for</h2>
   <div class="chips">
-    <span class="chip">TypeScript</span><span class="chip">Java</span><span class="chip">Python</span><span class="chip">Node.js</span><span class="chip">React</span><span class="chip">AWS</span><span class="chip">Docker</span><span class="chip">OpenTelemetry</span><span class="chip">C#</span><span class="chip">C</span><span class="chip">Verilog</span>
+    <span class="chip">AI agents</span><span class="chip">LLMs</span><span class="chip">TypeScript</span><span class="chip">Java</span><span class="chip">Python</span><span class="chip">Node.js</span><span class="chip">React</span><span class="chip">AWS</span><span class="chip">Docker</span><span class="chip">OpenTelemetry</span><span class="chip">C#</span><span class="chip">C</span><span class="chip">Verilog</span>
   </div>
 </section>
 <section><h2>Say hi</h2>
@@ -171,6 +246,35 @@ document.querySelectorAll("section h2, .timeline h3").forEach(heading => {
 document.querySelectorAll(".timeline li").forEach((stop, index) => stop.style.setProperty("--stop-index", index));
 const observer = new IntersectionObserver(entries => entries.forEach(e => e.isIntersecting && e.target.classList.add("visible")), { threshold:.3 });
 document.querySelectorAll("section").forEach(s => observer.observe(s));
+// The photo pile: the top card is tossed off to the side and slides in at the back.
+const photoCards = [...document.querySelectorAll("#photo-stack .snapshot")];
+const PILE_POSITIONS = ["rotate(-4deg)", "translate(12px,8px) rotate(5deg)", "translate(-12px,14px) rotate(-9deg)"];
+let pileOrder = photoCards.map((_, index) => index);
+function layOutPile() {
+  pileOrder.forEach((cardIndex, position) => {
+    const card = photoCards[cardIndex];
+    card.style.transform = PILE_POSITIONS[Math.min(position, PILE_POSITIONS.length - 1)];
+    card.style.zIndex = String(photoCards.length - position);
+    card.setAttribute("aria-hidden", position === 0 ? "false" : "true");
+  });
+}
+let photoIsFlying = false;
+function showNextPhoto() {
+  if (photoIsFlying) return;
+  const topCard = photoCards[pileOrder[0]];
+  const moveTopCardToBack = () => { pileOrder = [...pileOrder.slice(1), pileOrder[0]]; layOutPile(); };
+  if (reducedMotion) { moveTopCardToBack(); return; }
+  photoIsFlying = true;
+  // Added on top of the card's resting tilt, so it flies out from wherever it sits and lands at the back.
+  topCard.animate(
+    [{ transform:"translate(0,0) rotate(0deg)" }, { transform:"translate(115%,-10%) rotate(24deg)", offset:.45 }, { transform:"translate(0,0) rotate(0deg)" }],
+    { duration:700, easing:"ease-in-out", composite:"add" }).finished.then(() => { photoIsFlying = false; });
+  setTimeout(moveTopCardToBack, 315);
+}
+layOutPile();
+document.getElementById("photo-stack").addEventListener("click", showNextPhoto);
+document.getElementById("next-photo").addEventListener("click", showNextPhoto);
+
 // Built in script so the plain address never appears in the HTML that scrapers read.
 const emailLink = document.getElementById("email-link");
 const emailAddress = `${emailLink.dataset.emailUser}@${emailLink.dataset.emailDomain}`;
@@ -198,7 +302,18 @@ if (!reducedMotion) {
     runningWiggles.set(key, element.animate(keyframes, { duration:450, easing:"ease-out", pseudoElement }));
   }
   // Letters wiggle as the cursor sweeps across them, so dragging over a heading makes a ripple.
-  document.querySelectorAll("section .wiggle-letter, mark").forEach(element =>
+  // Highlights wiggle word by word, so a long highlight can still wrap between lines.
+  document.querySelectorAll("mark").forEach(highlight => {
+    const words = highlight.textContent.split(" ");
+    highlight.textContent = "";
+    words.forEach((word, index) => {
+      const wordElement = document.createElement("span");
+      wordElement.className = "mark-word";
+      wordElement.textContent = word;
+      highlight.append(wordElement, index < words.length - 1 ? " " : "");
+    });
+  });
+  document.querySelectorAll("section .wiggle-letter, .mark-word").forEach(element =>
     element.addEventListener("pointerenter", () => wiggleElement(element)));
   // Hovering a timeline stop bounces its dot.
   document.querySelectorAll(".timeline li").forEach(stop =>
@@ -213,7 +328,7 @@ if (!reducedMotion) {
     let blobX = innerWidth / 2, blobY = innerHeight / 2, targetX = blobX, targetY = blobY, blobHidden = true;
     addEventListener("pointermove", e => { targetX = e.clientX; targetY = e.clientY; blobHidden = false; });
     document.documentElement.addEventListener("pointerleave", () => { blobHidden = true; });
-    addEventListener("pointerover", e => blob.classList.toggle("over-link", !!e.target.closest("a, .chip")));
+    addEventListener("pointerover", e => blob.classList.toggle("over-link", !!e.target.closest("a, button, .chip, .photo-stack")));
     (function moveBlob() {
       const stepX = (targetX - blobX) * .2, stepY = (targetY - blobY) * .2;
       blobX += stepX; blobY += stepY;
