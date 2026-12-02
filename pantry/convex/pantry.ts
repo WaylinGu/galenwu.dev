@@ -67,3 +67,12 @@ export const removeItem = mutation({
     await context.db.delete(itemId);
   },
 });
+
+// Every item, for the backup download. listItems caps its results, so it can't be reused here.
+export const exportItems = query({
+  args: {},
+  handler: async (context) => {
+    await requireSignedInOwner(context);
+    return await context.db.query("pantryItems").collect();
+  },
+});

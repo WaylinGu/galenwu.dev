@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { AuthLoading, Authenticated, Unauthenticated, useMutation, useQuery } from "convex/react";
+import { AuthLoading, Authenticated, Unauthenticated, useConvex, useMutation, useQuery } from "convex/react";
 import { useSignInWithGithub, useOauth } from "@convex-dev/auth/methods/github/react";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import { parseQuickAdd } from "./parseQuickAdd.ts";
+import { buildPantryExport, pantryExportFileName } from "./pantryExport.ts";
 
 const LOCATIONS = ["Pantry", "Fridge", "Freezer"];
 
@@ -84,7 +85,10 @@ function Pantry() {
           );
         })}
       </ul>
-      <button className="link" onClick={() => void signOut()}>sign out</button>
+      <div className="row">
+        <DownloadBackup />
+        <button className="link" onClick={() => void signOut()}>sign out</button>
+      </div>
     </>
   );
 }
@@ -127,5 +131,33 @@ function AddItem() {
       </div>
       {errorMessage && <p role="alert" className="error">{errorMessage}</p>}
     </form>
+  );
+}
+
+function DownloadBackup() {
+  const convex = useConvex();
+  const [errorMessage, setErrorMessage] = useState("");
+
+  async function download() {
+    try {
+      const exportedAt = new Date();
+      const items = await convex.query(api.pantry.exportItems, {});
+      const file = new Blob([JSON.stringify(buildPantryExport(items, exportedAt), null, 2)], { type: "application/json" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(file);
+      link.download = pantryExportFileName(exportedAt);
+      link.click();
+      URL.revokeObjectURL(link.href);
+      setErrorMessage("");
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "Could not download the backup");
+    }
+  }
+
+  return (
+    <>
+      <button className="link" onClick={() => void download()}>download backup</button>
+      {errorMessage && <p role="alert" className="error">{errorMessage}</p>}
+    </>
   );
 }
