@@ -7,8 +7,8 @@ const app = defineApp({
   env: {
     AUTH_GITHUB_CLIENT_ID: v.string(),
     AUTH_GITHUB_CLIENT_SECRET: v.string(),
-    // Only this GitHub user may create an account, so nobody else can sign in.
-    OWNER_GITHUB_USER_ID: v.string(),
+    // Comma-separated GitHub user ids that may create an account, so nobody else can sign in.
+    ALLOWED_GITHUB_USER_IDS: v.string(),
     // The origin the sign-in flow returns to. Defaults to the Vite dev server in auth.ts.
     SITE_URL: v.optional(v.string()),
   },

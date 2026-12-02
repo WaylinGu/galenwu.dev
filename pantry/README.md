@@ -3,7 +3,7 @@ Pantry inventory app served at `/pantry`. Frontend: Vite and React. Backend: Con
 ## Local setup
 1. `npm install`
 2. `npx convex dev` (log in and create a project when asked). It writes `.env.local` and generates `convex/_generated`.
-3. Create a GitHub OAuth app whose callback URL is `<deployment>.convex.site/oauth/github/callback`, then run `npx convex env set` for `AUTH_GITHUB_CLIENT_ID`, `AUTH_GITHUB_CLIENT_SECRET` and `OWNER_GITHUB_USER_ID`. Production also needs `SITE_URL`, with the same commands plus `--prod`.
+3. Create a GitHub OAuth app whose callback URL is `<deployment>.convex.site/oauth/github/callback`, then run `npx convex env set` for `AUTH_GITHUB_CLIENT_ID`, `AUTH_GITHUB_CLIENT_SECRET` and `ALLOWED_GITHUB_USER_IDS` (comma-separated). Production also needs `SITE_URL`, with the same commands plus `--prod`.
 4. `npm run dev`
 
 ## Tests

@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as allowedGithubUsers from "../allowedGithubUsers.js";
 import type * as auth from "../auth.js";
 import type * as pantry from "../pantry.js";
 import type * as users from "../users.js";
@@ -19,6 +20,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  allowedGithubUsers: typeof allowedGithubUsers;
   auth: typeof auth;
   pantry: typeof pantry;
   users: typeof users;
