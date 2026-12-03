@@ -16,7 +16,7 @@ How the pieces are wired, so a later session doesn't depend on chat history. No 
 - Originals stay out of the repo.
 
 ## Email
-- `galen@galenwu.dev` forwards to a personal inbox through Squarespace email forwarding (Mailgun MX records).
+- `me@galenwu.dev` forwards to a personal inbox through Squarespace email forwarding (Mailgun MX records).
 
 ## Pantry backend (Convex)
 - Dev deployment: `proficient-cheetah-240`. Production deployment: `ideal-duck-148`.
