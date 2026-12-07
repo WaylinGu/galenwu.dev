@@ -13,6 +13,7 @@
 <!-- Tells Google to show "Galen Wu" as the site name in search results. -->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Galen Wu","alternateName":"galenwu.dev","url":"https://galenwu.dev/"}</script>
 <!-- Umami Cloud analytics: cookie-free visit counts. data-domains skips local previews. -->
+<script>document.documentElement.classList.add("js")</script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="4347795e-6eef-448f-9a90-210ed31a72bd" data-domains="galenwu.dev"></script>
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://galenwu.dev/">
@@ -35,9 +36,9 @@
   .name .row { display:block; }
   .letter { display:inline-block; will-change:transform; cursor:default; }
   .scroll { position:absolute; bottom:1.5rem; left:0; right:0; color:var(--dim); font-size:.85rem; }
-  section { max-width:38rem; margin:0 auto; padding:5rem 1.5rem; opacity:0; transform:translateY(24px);
-    transition:opacity .6s, transform .6s; }
-  section.visible { opacity:1; transform:none; }
+  section { max-width:38rem; margin:0 auto; padding:5rem 1.5rem; }
+  .js section { opacity:0; transform:translateY(24px); transition:opacity .6s, transform .6s; }
+  .js section.visible { opacity:1; transform:none; }
   h2 { font-size:.85rem; text-transform:uppercase; letter-spacing:.15em; color:var(--dim); margin:0 0 .75rem; }
   p { margin:0; font-size:1.35rem; }
   .timeline { list-style:none; padding:0 0 0 1.5rem; margin:0; border-left:3px dashed var(--fg); display:grid; gap:2rem; font-size:1.1rem; }
@@ -102,7 +103,7 @@
   section.visible h2 .wiggle-letter { animation:wiggle .5s ease-out both; animation-delay:calc(var(--letter-index) * 30ms + .2s); }
   section.visible .timeline li::before { animation:bounce .5s ease-out both; animation-delay:calc(var(--stop-index) * 120ms + .3s); }
   @media (prefers-reduced-motion: reduce) {
-    section { transition:none; opacity:1; transform:none; }
+    .js section { transition:none; opacity:1; transform:none; }
     section.visible h2 .wiggle-letter, section.visible .timeline li::before { animation:none; }
     a, a:hover, a:focus-visible { transition:none; transform:none; }
   }
@@ -116,6 +117,17 @@
   </div>
   <p class="scroll">wiggle the letters. click the name. then scroll ↓</p>
 </header>
+<section><h2>About</h2><div class="about">
+  <div class="photo-pile">
+    <div class="photo-stack" id="photo-stack" role="group" aria-roledescription="slideshow" aria-label="Photos of Galen">
+      <figure class="snapshot"><img src="assets/photo-mishka.webp" width="520" height="650" alt="Galen in a denim bucket hat, holding Mishka, a fluffy white cat wearing a tiny bucket hat of her own" loading="lazy"><figcaption>me and Mishka with our hats</figcaption></figure>
+      <figure class="snapshot"><img src="assets/photo-luka.webp" width="520" height="650" alt="Galen holding up a pink and gold K/DA card game playmat while Luka, a gray tabby, watches from a stool" loading="lazy"><figcaption>Luka, unimpressed by my new K/DA playmat.</figcaption></figure>
+      <figure class="snapshot"><img src="assets/photo-hike.webp" width="520" height="650" alt="Galen with his eyes closed and smiling, chest-deep in wildflowers in a pine forest" loading="lazy"><figcaption>touching grass, as prescribed.</figcaption></figure>
+    </div>
+    <button type="button" class="next-photo" id="next-photo">next photo ↻</button>
+  </div>
+  <p>I'm a software engineer who makes <mark>backend services faster, safer</mark> and a little less mysterious. These days I work on the web side of <mark>Kiro</mark>, an AI coding tool, and spend a lot of time arguing with agents (politely). 7+ years at big-company scale, and always happier building something small and delightful.</p>
+</div></section>
 <section><h2>Where</h2><div class="where">
   <p>Portland, OR. Land of rain, tall trees, bridges and a volcano that's (probably) asleep.</p>
   <svg class="portland" viewBox="0 0 320 170" role="img" aria-label="A cartoon Portland: snowy Mount Hood, pine trees, a red arch bridge and a rain cloud">
@@ -140,30 +152,12 @@
     </g>
   </svg>
 </div></section>
-<section><h2>About</h2><div class="about">
-  <div class="photo-pile">
-    <div class="photo-stack" id="photo-stack" role="group" aria-roledescription="slideshow" aria-label="Photos of Galen">
-      <figure class="snapshot"><img src="assets/photo-mishka.webp" width="800" height="1000" alt="Galen in a denim bucket hat, holding Mishka, a fluffy white cat wearing a tiny bucket hat of her own" loading="lazy"><figcaption>me and Mishka with our hats</figcaption></figure>
-      <figure class="snapshot"><img src="assets/photo-luka.webp" width="800" height="1000" alt="Galen holding up a pink and gold K/DA card game playmat while Luka, a gray tabby, watches from a stool" loading="lazy"><figcaption>Luka, unimpressed by my new K/DA playmat.</figcaption></figure>
-      <figure class="snapshot"><img src="assets/photo-hike.webp" width="800" height="1000" alt="Galen with his eyes closed and smiling, chest-deep in wildflowers in a pine forest" loading="lazy"><figcaption>touching grass, as prescribed.</figcaption></figure>
-    </div>
-    <button type="button" class="next-photo" id="next-photo">next photo ↻</button>
-  </div>
-  <p>I'm a software engineer who makes <mark>backend services faster, safer</mark> and a little less mysterious. These days I work on the web side of <mark>Kiro</mark>, an AI coding tool, and spend a lot of time arguing with agents (politely). 7+ years at big-company scale, and always happier building something small and delightful.</p>
-</div></section>
-<section><h2>Fun facts</h2>
-  <ul class="facts">
-    <li>🎵 I listened to <mark>"Orinoco Flow" by Enya</mark> over 200 times in 2018. Sail away, sail away, sail away.</li>
-    <li>💪 I can lick my elbow. Ask me in person.</li>
-    <li>🐈 I have two cats, <mark>Luka</mark> and <mark>Mishka</mark>.</li>
-  </ul>
-</section>
 <section><h2>Where I've been</h2>
   <ul class="timeline">
     <li style="--dot:var(--pop)"><h3>AWS</h3><p class="when">Software Engineer II · Portland, OR · October 2026 to now</p>
-      <p>I'm on the web team for <mark>Kiro</mark>, AWS's AI coding tool. I build the web side, not the IDE itself, but I do use it a lot.</p></li>
+      <p>I'm on the web team for <mark>Kiro</mark>, AWS's AI coding tool. I build the web side, not the IDE itself.</p></li>
     <li style="--dot:var(--pop2)"><h3>Amazon</h3><p class="when">Software Engineer II · Portland, OR · 2023 to April 2026</p>
-      <p>Hunted down slow requests and made them <mark>40% faster</mark> at the tail, added the tracing that made on-call boring, and automated over half of one kind of tedious support work.</p></li>
+      <p>Hunted down slow requests and made them <mark>40% faster</mark> at the tail, added the tracing that made on-call boring, and automated over half of a manual customer-service workflow.</p></li>
     <li style="--dot:var(--pop3)"><h3>Amazon</h3><p class="when">Software Engineer I · Bellevue, WA · 2021 to 2023</p>
       <p>Led a cross-team privacy feature used by millions, wrote a lot of design docs, and reviewed 90+ pull requests without making anyone cry.</p></li>
     <li style="--dot:var(--pop)"><h3>Keysight Technologies</h3><p class="when">R&amp;D Engineer · Santa Clara, CA · 2019 to 2021</p>
@@ -176,6 +170,13 @@
   <div class="chips">
     <span class="chip">AI agents</span><span class="chip">LLMs</span><span class="chip">TypeScript</span><span class="chip">Java</span><span class="chip">Python</span><span class="chip">Node.js</span><span class="chip">React</span><span class="chip">AWS</span><span class="chip">Docker</span><span class="chip">OpenTelemetry</span><span class="chip">C#</span><span class="chip">C</span><span class="chip">Verilog</span>
   </div>
+</section>
+<section><h2>Fun facts</h2>
+  <ul class="facts">
+    <li>🎵 I listened to <mark>"Orinoco Flow" by Enya</mark> over 200 times in 2018. Sail away, sail away, sail away.</li>
+    <li>💪 I can lick my elbow. Ask me in person.</li>
+    <li>🐈 I have two cats, <mark>Luka</mark> and <mark>Mishka</mark>.</li>
+  </ul>
 </section>
 <section><h2>Say hi</h2>
   <ul>
