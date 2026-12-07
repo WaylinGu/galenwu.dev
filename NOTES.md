@@ -28,5 +28,5 @@ How the pieces are wired, so a later session doesn't depend on chat history. No 
 ## Known and accepted
 - `npm audit` flags `ws` 8.21.0, which `convex` pins exactly (memory exhaustion from a hostile server's pings). The browser bundle doesn't include `ws`, and the CLI only talks to Convex, so it's left alone until `convex` updates it.
 
-## Leftovers
-- `OWNER_GITHUB_USER_ID` is no longer read and can be removed from both deployments.
+## Search
+- Google Search Console: verified through the domain provider, which added a DNS CNAME record at Squarespace. Don't delete it, or verification is lost.
