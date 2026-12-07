@@ -36,7 +36,9 @@ jobs:
       - name: Assemble the site
         run: |
           mkdir _site
-          cp index.html 404.html favicon.svg favicon.ico favicon-48.png favicon-192.png apple-touch-icon.png og-image.png photo-*.webp CNAME _site/
+          # favicon.ico and apple-touch-icon.png stay at the root because some clients request those paths without reading the page.
+          cp index.html 404.html favicon.ico apple-touch-icon.png CNAME _site/
+          cp -r assets _site/assets
           cp -r pantry/dist _site/pantry
       - uses: actions/configure-pages@v6.0.0
       - uses: actions/upload-pages-artifact@v5.0.0
