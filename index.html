@@ -12,6 +12,15 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <!-- Tells Google to show "Galen Wu" as the site name in search results. -->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Galen Wu","alternateName":"galenwu.dev","url":"https://galenwu.dev/"}</script>
+<!-- Sets the theme before the page paints. First visits start light; after that, the visitor's saved toggle choice wins. -->
+<script>
+(() => {
+  // Storage throws when the visitor blocks site data; the page then stays light.
+  let saved = null;
+  try { saved = localStorage.getItem("galenwu-theme"); } catch {}
+  document.documentElement.dataset.theme = saved === "dark" ? "dark" : "light";
+})();
+</script>
 <!-- Umami Cloud analytics: cookie-free visit counts. data-domains skips local previews. -->
 <script>document.documentElement.classList.add("js")</script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="4347795e-6eef-448f-9a90-210ed31a72bd" data-domains="galenwu.dev"></script>
@@ -25,7 +34,11 @@
 <meta property="og:image:alt" content="my name is galen wu, in big colorful tilted letters">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-  :root { --bg:#fff7e8; --fg:#1d1b26; --dim:#6b6878; --pop:#ff5a5f; --pop2:#2ec4b6; --pop3:#ffbe0b; }
+  :root { --bg:#fff7e8; --surface:#fff; --fg:#1d1b26; --dim:#6b6878; --pop:#ff5a5f; --pop2:#2ec4b6; --pop3:#ffbe0b;
+    --on-pop:#fff; --on-yellow:#1d1b26; --highlight:#ffbe0b; --dot-empty:#fff7e8; }
+  /* Dark matches the Home Assistant dashboard. Yellow backgrounds get dark text, and highlights a deeper gold so cream text stays readable. */
+  :root[data-theme="dark"] { color-scheme:dark; --bg:#16141d; --surface:#221f2c; --fg:#fff7e8; --dim:#a9a5b5; --pop:#ff6b70; --pop2:#2ec4b6; --pop3:#ffbe0b;
+    --on-pop:#16141d; --on-yellow:#16141d; --highlight:#8a6600; --dot-empty:#221f2c; }
   * { box-sizing:border-box; }
   html { scroll-behavior:smooth; }
   body { margin:0; background:var(--bg); color:var(--fg);
@@ -48,10 +61,10 @@
   .timeline .when { color:var(--dim); font-size:.9rem; margin:0 0 .35rem; }
   .timeline p:not(.when) { font-size:1.1rem; }
   .chips { display:flex; flex-wrap:wrap; gap:.5rem; }
-  .chip { padding:.3rem .8rem; border:2px solid var(--fg); border-radius:999px; background:#fff; font-size:1rem; font-weight:600; transition:transform .2s; }
-  .chip:nth-child(3n+1):hover { transform:rotate(-6deg) scale(1.1); background:var(--pop); color:#fff; }
-  .chip:nth-child(3n+2):hover { transform:rotate(5deg) scale(1.1); background:var(--pop2); color:#fff; }
-  .chip:nth-child(3n):hover { transform:rotate(-3deg) scale(1.1); background:var(--pop3); }
+  .chip { padding:.3rem .8rem; border:2px solid var(--fg); border-radius:999px; background:var(--surface); font-size:1rem; font-weight:600; transition:transform .2s; }
+  .chip:nth-child(3n+1):hover { transform:rotate(-6deg) scale(1.1); background:var(--pop); color:var(--on-pop); }
+  .chip:nth-child(3n+2):hover { transform:rotate(5deg) scale(1.1); background:var(--pop2); color:var(--on-pop); }
+  .chip:nth-child(3n):hover { transform:rotate(-3deg) scale(1.1); background:var(--pop3); color:var(--on-yellow); }
   .where { display:flex; gap:2.5rem; align-items:center; flex-wrap:wrap; }
   .where p { flex:1; min-width:12rem; }
   @media (max-width: 40rem) { .where { flex-direction:column; align-items:center; gap:1.5rem; } .where p { min-width:0; align-self:stretch; } }
@@ -70,6 +83,14 @@
   @keyframes drift { 0%,100% { transform:translateX(0); } 50% { transform:translateX(16px); } }
   @keyframes rain { 0% { transform:translateY(-4px); opacity:0; } 20% { opacity:1; } 100% { transform:translateY(30px); opacity:0; } }
   @media (prefers-reduced-motion: reduce) { .portland .tree, .portland .cloud, .portland .raindrop { animation:none; } }
+  /* Portland at night: the outlines follow the ink color, the scenery dims and the sun becomes a moon. */
+  .portland .moon, [data-theme="dark"] .portland .sun { display:none; }
+  [data-theme="dark"] .portland .moon { display:inline; }
+  [data-theme="dark"] .portland .mountain { fill:#5e5a7a; }
+  [data-theme="dark"] .portland .snow { fill:#ddd8ea; }
+  [data-theme="dark"] .portland .water { fill:#1d8a80; }
+  [data-theme="dark"] .portland .cloud-puff { fill:#44405a; }
+  [data-theme="dark"] .portland .bridge { stroke:var(--pop); }
   .about { display:flex; gap:3rem; align-items:center; flex-wrap:wrap; }
   .about p { flex:1; min-width:15rem; }
   /* On phones the photos stack above the bio, so center them instead of leaving them at the left edge. */
@@ -77,28 +98,37 @@
   /* A pile of snapshots, like photos stuck to the fridge. Clicking tosses the top one to the back. */
   .photo-pile { display:flex; flex-direction:column; align-items:center; gap:1.9rem; }
   .photo-stack { display:grid; width:13rem; cursor:pointer; }
-  .snapshot { grid-area:1 / 1; align-self:start; margin:0; padding:.6rem .6rem 0; background:#fff; border:3px solid var(--fg); border-radius:.6rem;
+  .snapshot { grid-area:1 / 1; align-self:start; margin:0; padding:.6rem .6rem 0; background:var(--surface); border:3px solid var(--fg); border-radius:.6rem;
     box-shadow:6px 6px 0 var(--pop2); transition:transform .35s ease-out; }
   .snapshot img { display:block; width:100%; height:auto; border-radius:.3rem; }
   .snapshot figcaption { font-size:.85rem; color:var(--dim); text-align:center; padding:.4rem 0 .5rem; }
   .next-photo { font:inherit; font-size:.85rem; font-weight:700; color:var(--fg); background:none; border:0; border-bottom:3px solid var(--pop2); padding:0; cursor:pointer; }
-  .next-photo:hover, .next-photo:focus-visible { background:var(--pop3); outline:none; }
+  .next-photo:hover, .next-photo:focus-visible { background:var(--pop3); color:var(--on-yellow); outline:none; }
   .facts { list-style:none; padding:0; margin:0; display:grid; gap:.75rem; }
-  .facts li { padding:.75rem 1rem; background:#fff; border:3px solid var(--fg); border-radius:.8rem; font-size:1.1rem; transition:transform .2s; }
+  .facts li { padding:.75rem 1rem; background:var(--surface); border:3px solid var(--fg); border-radius:.8rem; font-size:1.1rem; transition:transform .2s; }
   .facts li:nth-child(odd):hover { transform:rotate(-1.5deg) scale(1.02); box-shadow:5px 5px 0 var(--pop); }
   .facts li:nth-child(even):hover { transform:rotate(1.5deg) scale(1.02); box-shadow:5px 5px 0 var(--pop2); }
   @media (prefers-reduced-motion: reduce) { .snapshot, .facts li { transition:none; } .facts li:hover { transform:none !important; } }
-  mark { background:linear-gradient(transparent 55%, var(--pop3) 55%); color:inherit; }
+  mark { background:linear-gradient(transparent 55%, var(--highlight) 55%); color:inherit; }
   ul { list-style:none; padding:0; margin:0; display:grid; gap:.5rem; font-size:1.35rem; }
   a { display:inline-block; color:var(--fg); font-weight:700; text-decoration:none; border-bottom:3px solid var(--pop); transition:transform .2s; }
-  a:hover, a:focus-visible { background:var(--pop3); outline:none; transform:rotate(-4deg) scale(1.08); }
+  a:hover, a:focus-visible { background:var(--pop3); color:var(--on-yellow); outline:none; transform:rotate(-4deg) scale(1.08); }
   li:nth-child(even) > a:hover, li:nth-child(even) > a:focus-visible { transform:rotate(4deg) scale(1.08); }
   /* The same tilt-and-pop as the name and chips, replayed once as each section appears. */
   @keyframes wiggle { 0%,100% { transform:none; } 30% { transform:translateY(-4px) rotate(-10deg); } 60% { transform:translateY(-2px) rotate(8deg); } }
   @keyframes bounce { 0%,100% { transform:scale(1); } 40% { transform:scale(1.6); } 70% { transform:scale(.85); } }
   h2 .wiggle-letter, .timeline h3 .wiggle-letter, .mark-word { display:inline-block; }
+  /* Shows where the click goes: a moon in light mode, a sun in dark mode. Hidden without JavaScript, where it could not work. */
+  .theme-toggle { position:fixed; top:.75rem; right:.75rem; z-index:5; display:grid; place-items:center; width:48px; height:48px; padding:0;
+    color:var(--fg); background:var(--surface); border:3px solid var(--fg); border-radius:50%; box-shadow:3px 3px 0 var(--pop3); cursor:pointer; }
+  .theme-toggle:focus-visible { outline:3px solid var(--fg); outline-offset:3px; }
+  .theme-toggle svg { width:30px; height:30px; overflow:visible; }
+  .theme-toggle .toggle-sun, [data-theme="dark"] .theme-toggle .toggle-moon, html:not([data-theme]) .theme-toggle { display:none; }
+  [data-theme="dark"] .theme-toggle .toggle-sun { display:inline; }
   .cursor-blob { position:fixed; left:0; top:0; width:22px; height:22px; margin:-11px 0 0 -11px; border-radius:50%;
     background:var(--pop); opacity:.55; pointer-events:none; z-index:10; mix-blend-mode:multiply; transition:width .2s, height .2s, margin .2s, background .2s; }
+  /* Multiply vanishes on a dark page, so the blob lightens what it passes over instead. */
+  [data-theme="dark"] .cursor-blob { mix-blend-mode:screen; }
   .cursor-blob.over-link { width:48px; height:48px; margin:-24px 0 0 -24px; background:var(--pop3); }
   section.visible h2 .wiggle-letter { animation:wiggle .5s ease-out both; animation-delay:calc(var(--letter-index) * 30ms + .2s); }
   section.visible .timeline li::before { animation:bounce .5s ease-out both; animation-delay:calc(var(--stop-index) * 120ms + .3s); }
@@ -110,6 +140,12 @@
 </style>
 </head>
 <body>
+<button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode">
+  <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false" fill="#ffbe0b" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+    <path class="toggle-moon" d="M19 4 A12.5 12.5 0 1 0 28.5 21 A10 10 0 0 1 19 4 Z"/>
+    <g class="toggle-sun"><circle cx="16" cy="16" r="6.5"/><path d="M16 2.5v3.5 M16 26v3.5 M2.5 16h3.5 M26 16h3.5 M6.5 6.5l2.5 2.5 M23 23l2.5 2.5 M6.5 25.5l2.5-2.5 M23 9l2.5-2.5"/></g>
+  </svg>
+</button>
 <header class="hero">
   <div>
   <p class="intro">my name is</p>
@@ -131,24 +167,25 @@
 <section><h2>Where</h2><div class="where">
   <p>Portland, OR. Land of rain, tall trees, bridges and a volcano that's (probably) asleep.</p>
   <svg class="portland" viewBox="0 0 320 170" role="img" aria-label="A cartoon Portland: snowy Mount Hood, pine trees, a red arch bridge and a rain cloud">
-    <g stroke="#1d1b26" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-      <path d="M92 158 L165 38 L238 158 Z" fill="#a39fbf"/>
-      <path d="M143 70 L165 38 L187 70 L176 64 L167 72 L157 63 Z" fill="#fff"/>
-      <path d="M10 148 Q80 126 160 140 T310 146 L310 160 L10 160 Z" fill="#2ec4b6"/>
-      <path d="M200 150 Q245 104 290 150" fill="none" stroke="#ff5a5f" stroke-width="5"/>
+    <g stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <path class="mountain" d="M92 158 L165 38 L238 158 Z" fill="#a39fbf"/>
+      <path class="snow" d="M143 70 L165 38 L187 70 L176 64 L167 72 L157 63 Z" fill="#fff"/>
+      <path class="water" d="M10 148 Q80 126 160 140 T310 146 L310 160 L10 160 Z" fill="#2ec4b6"/>
+      <path class="bridge" d="M200 150 Q245 104 290 150" fill="none" stroke="#ff5a5f" stroke-width="5"/>
       <path d="M196 150 L294 150" />
       <path d="M222 128 L222 150 M245 117 L245 150 M268 128 L268 150" stroke-width="2"/>
       <g class="tree"><path d="M40 150 L58 150 L49 96 Z" fill="#1f7a5c"/></g>
       <g class="tree"><path d="M60 152 L82 152 L71 84 Z" fill="#2a9d6f"/></g>
       <g class="tree"><path d="M84 152 L100 152 L92 108 Z" fill="#1f7a5c"/></g>
       <g class="cloud">
-        <path d="M44 46 a14 14 0 0 1 22 -14 a18 18 0 0 1 32 4 a12 12 0 0 1 4 24 L48 60 a12 12 0 0 1 -4 -14 Z" fill="#fff"/>
+        <path class="cloud-puff" d="M44 46 a14 14 0 0 1 22 -14 a18 18 0 0 1 32 4 a12 12 0 0 1 4 24 L48 60 a12 12 0 0 1 -4 -14 Z" fill="#fff"/>
         <path class="raindrop" d="M58 68 l-3 8" stroke="#2ec4b6"/>
         <path class="raindrop" d="M72 68 l-3 8" stroke="#2ec4b6"/>
         <path class="raindrop" d="M86 68 l-3 8" stroke="#2ec4b6"/>
         <path class="raindrop" d="M100 66 l-3 8" stroke="#2ec4b6"/>
       </g>
-      <circle cx="285" cy="34" r="12" fill="#ffbe0b"/>
+      <circle class="sun" cx="285" cy="34" r="12" fill="#ffbe0b"/>
+      <path class="moon" d="M288 21 A13 13 0 1 0 298 39 A10 10 0 0 1 288 21 Z" fill="#ffbe0b"/>
     </g>
   </svg>
 </div></section>
@@ -162,7 +199,7 @@
       <p>Led a cross-team privacy feature used by millions, wrote a lot of design docs, and reviewed 90+ pull requests without making anyone cry.</p></li>
     <li style="--dot:var(--pop)"><h3>Keysight Technologies</h3><p class="when">R&amp;D Engineer · Santa Clara, CA · 2019 to 2021</p>
       <p>Designed and built a hardware test rack from scratch, wrote validation tests in C# and Verilog, and talked the team into Git and CI.</p></li>
-    <li style="--dot:var(--bg)"><h3>Cal Poly San Luis Obispo</h3><p class="when">B.S. Computer Engineering · 2018</p>
+    <li style="--dot:var(--dot-empty)"><h3>Cal Poly San Luis Obispo</h3><p class="when">B.S. Computer Engineering · 2018</p>
       <p>Where I fell in love with both electrical engineering and coding. Now I can never decide on a side project, let alone finish one.</p></li>
   </ul>
 </section>
@@ -187,7 +224,8 @@
 </section>
 <script>
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const colors = ["#ff5a5f", "#2ec4b6", "#ffbe0b", "#1d1b26"];
+// Palette variables, so scattered letters follow the theme.
+const colors = ["var(--pop)", "var(--pop2)", "var(--pop3)", "var(--fg)"];
 const REACH = 160, SPRING = 0.07, DAMPING = 0.8;
 const letters = [];
 // Starting colors match the link preview image: a red "a", a teal "n" and a yellow "u".
@@ -297,6 +335,22 @@ const emailAddress = `${emailLink.dataset.emailUser}@${emailLink.dataset.emailDo
 emailLink.href = `mailto:${emailAddress}`;
 emailLink.textContent = emailAddress;
 
+// The theme toggle. The head script picks the starting theme; a click flips it and remembers the choice.
+const themeToggle = document.getElementById("theme-toggle");
+function labelThemeToggle() {
+  themeToggle.setAttribute("aria-label", document.documentElement.dataset.theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+}
+// The head script also follows live system changes, so relabel whenever the theme changes.
+new MutationObserver(labelThemeToggle).observe(document.documentElement, { attributeFilter:["data-theme"] });
+labelThemeToggle();
+themeToggle.addEventListener("click", () => {
+  const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = theme;
+  window.umami?.track("theme-toggle", { theme });
+  // Storage throws when the visitor blocks site data; the choice then lasts until they leave the page.
+  try { localStorage.setItem("galenwu-theme", theme); } catch {}
+});
+
 if (!reducedMotion) {
   new IntersectionObserver(([entry]) => { heroIsVisible = entry.isIntersecting; scheduleFrame(); })
     .observe(document.querySelector(".hero"));
@@ -334,6 +388,7 @@ if (!reducedMotion) {
   // Hovering a timeline stop bounces its dot.
   document.querySelectorAll(".timeline li").forEach(stop =>
     stop.addEventListener("pointerenter", () => wiggleElement(stop, "::before")));
+  themeToggle.addEventListener("click", () => wiggleElement(themeToggle));
 
   // A soft blob trails the cursor, squishes in the direction it moves, and swells over links and chips.
   if (matchMedia("(pointer: fine)").matches) {

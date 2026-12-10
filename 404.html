@@ -9,10 +9,21 @@
 <link rel="icon" href="/assets/favicon-48.png" sizes="48x48" type="image/png">
 <link rel="icon" href="/assets/favicon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!-- Sets the theme before the page paints. First visits start light; after that, the visitor's saved toggle choice wins. -->
+<script>
+(() => {
+  // Storage throws when the visitor blocks site data; the page then stays light.
+  let saved = null;
+  try { saved = localStorage.getItem("galenwu-theme"); } catch {}
+  document.documentElement.dataset.theme = saved === "dark" ? "dark" : "light";
+})();
+</script>
 <!-- Umami Cloud analytics: cookie-free visit counts. data-domains skips local previews. -->
 <script defer src="https://cloud.umami.is/script.js" data-website-id="4347795e-6eef-448f-9a90-210ed31a72bd" data-domains="galenwu.dev"></script>
 <style>
-  :root { --bg:#fff7e8; --fg:#1d1b26; --dim:#6b6878; --pop:#ff5a5f; --pop2:#2ec4b6; --pop3:#ffbe0b; }
+  :root { --bg:#fff7e8; --surface:#fff; --fg:#1d1b26; --dim:#6b6878; --pop:#ff5a5f; --pop2:#2ec4b6; --pop3:#ffbe0b; --on-yellow:#1d1b26; }
+  /* The same palettes as index.html. */
+  :root[data-theme="dark"] { color-scheme:dark; --bg:#16141d; --surface:#221f2c; --fg:#fff7e8; --dim:#a9a5b5; --pop:#ff6b70; --pop2:#2ec4b6; --pop3:#ffbe0b; --on-yellow:#16141d; }
   html, body { margin:0; height:100%; background:var(--bg); color:var(--fg);
     font:18px/1.55 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; }
   main { height:100%; display:grid; place-content:center; text-align:center; padding:1.5rem; }
@@ -23,17 +34,45 @@
   h1 span:nth-child(3) { color:var(--pop3); }
   p { font-size:1.35rem; margin:.5rem 0 1.5rem; }
   a { display:inline-block; color:var(--fg); font-weight:700; text-decoration:none; border-bottom:3px solid var(--pop); transition:transform .2s; }
-  a:hover, a:focus-visible { background:var(--pop3); outline:none; transform:rotate(-4deg) scale(1.08); }
+  a:hover, a:focus-visible { background:var(--pop3); color:var(--on-yellow); outline:none; transform:rotate(-4deg) scale(1.08); }
+  /* The same toggle as index.html. */
+  .theme-toggle { position:fixed; top:.75rem; right:.75rem; z-index:5; display:grid; place-items:center; width:48px; height:48px; padding:0;
+    color:var(--fg); background:var(--surface); border:3px solid var(--fg); border-radius:50%; box-shadow:3px 3px 0 var(--pop3); cursor:pointer; }
+  .theme-toggle:focus-visible { outline:3px solid var(--fg); outline-offset:3px; }
+  .theme-toggle svg { width:30px; height:30px; overflow:visible; }
+  .theme-toggle .toggle-sun, [data-theme="dark"] .theme-toggle .toggle-moon, html:not([data-theme]) .theme-toggle { display:none; }
+  [data-theme="dark"] .theme-toggle .toggle-sun { display:inline; }
   @media (prefers-reduced-motion: reduce) { a, a:hover, a:focus-visible { transition:none; transform:none; } }
 </style>
 </head>
 <body>
+<button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode">
+  <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false" fill="#ffbe0b" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+    <path class="toggle-moon" d="M19 4 A12.5 12.5 0 1 0 28.5 21 A10 10 0 0 1 19 4 Z"/>
+    <g class="toggle-sun"><circle cx="16" cy="16" r="6.5"/><path d="M16 2.5v3.5 M16 26v3.5 M2.5 16h3.5 M26 16h3.5 M6.5 6.5l2.5 2.5 M23 23l2.5 2.5 M6.5 25.5l2.5-2.5 M23 9l2.5-2.5"/></g>
+  </svg>
+</button>
 <main>
   <h1 aria-label="404"><span aria-hidden="true">4</span><span aria-hidden="true">0</span><span aria-hidden="true">4</span></h1>
   <p>This page wandered off. The digits are still looking for it.</p>
   <p><a href="/">take me home</a></p>
 </main>
 <script>
+// The theme toggle, as on index.html: the head script picks the starting theme; a click flips it and remembers the choice.
+const themeToggle = document.getElementById("theme-toggle");
+function labelThemeToggle() {
+  themeToggle.setAttribute("aria-label", document.documentElement.dataset.theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+}
+new MutationObserver(labelThemeToggle).observe(document.documentElement, { attributeFilter:["data-theme"] });
+labelThemeToggle();
+themeToggle.addEventListener("click", () => {
+  const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = theme;
+  window.umami?.track("theme-toggle", { theme });
+  // Storage throws when the visitor blocks site data; the choice then lasts until they leave the page.
+  try { localStorage.setItem("galenwu-theme", theme); } catch {}
+});
+
 // The digits dangle and wobble on their own, scatter on click, and wiggle when the cursor passes.
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   const digits = [...document.querySelectorAll("h1 span")];
@@ -41,6 +80,9 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     { transform:"rotate(0deg)" }, { transform:"rotate(-10deg) translateY(-6px)" },
     { transform:"rotate(8deg) translateY(4px)" }, { transform:"rotate(0deg)" },
   ];
+  themeToggle.addEventListener("click", () => themeToggle.animate(
+    [{ transform:"none" }, { transform:"translateY(-5px) rotate(-12deg) scale(1.15)", offset:.3 }, { transform:"translateY(-2px) rotate(9deg) scale(1.05)", offset:.6 }, { transform:"none" }],
+    { duration:450, easing:"ease-out" }));
   digits.forEach((digit, index) => {
     digit.animate(wobbleKeyframes, { duration:2400 + index * 300, iterations:Infinity, easing:"ease-in-out", delay:index * -700 });
     digit.addEventListener("pointerenter", () => digit.animate(

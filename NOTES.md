@@ -9,7 +9,12 @@ How the pieces are wired, so a later session doesn't depend on chat history. No 
 
 ## Analytics
 - Umami Cloud (free Hobby plan) on `index.html` and `404.html`, limited to the `galenwu.dev` domain so local previews don't count. Cookie-free; visit data is stored by Umami.
-- Custom events: `name-scatter`, `photo-toss`, `link-click` (with `link` = github, linkedin or email), `404-scatter`. The pantry isn't tracked.
+- Custom events: `name-scatter`, `photo-toss`, `link-click` (with `link` = github, linkedin or email), `404-scatter`, `theme-toggle` (with `theme` = the mode switched to, light or dark). The pantry isn't tracked.
+
+## Dark mode
+- `index.html` and `404.html` each have a small script in `<head>`, before the styles, that sets `data-theme` (`light` or `dark`) on `<html>` before the page paints. First visits always start light, whatever the device setting. After the visitor uses the toggle, the choice saved in `localStorage` under `galenwu-theme` wins on every later visit.
+- The toggle button saves the visitor's choice under that key. Both palettes are CSS custom properties at the top of each page's styles; light is `:root`, dark is `:root[data-theme="dark"]`.
+- Without JavaScript there is no `data-theme`, so the page stays light and the toggle is hidden.
 
 ## Photos
 - Cropped to 4:5, resized to 800×1000 WebP, and stripped of all metadata (location, camera) before committing. Recipe: `magick <original> -auto-orient -crop <box> +repage -resize 800x1000 -strip -quality 80 photo-<name>.webp`.
