@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="galenwu.dev: my personal site · come wiggle some letters">
+  <rect x="3" y="3" width="1194" height="294" rx="28" fill="#fff7e8" stroke="#1d1b26" stroke-width="6"/>
+  <circle cx="95" cy="80" r="26" fill="#ff5a5f" stroke="#1d1b26" stroke-width="5"/>
+  <circle cx="1110" cy="72" r="17" fill="#2ec4b6" stroke="#1d1b26" stroke-width="5"/>
+  <circle cx="1080" cy="228" r="30" fill="#ffbe0b" stroke="#1d1b26" stroke-width="5"/>
+  <text x="600" y="185" text-anchor="middle" rotate="-6 4 -3 5 -5 3 -4 6 -2 4 -5" font-family="'Arial Rounded MT Bold', ui-rounded, 'SF Pro Rounded', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="120" letter-spacing="4"><tspan fill="#1d1b26">g</tspan><tspan fill="#ff5a5f">a</tspan><tspan fill="#1d1b26">l</tspan><tspan fill="#1d1b26">e</tspan><tspan fill="#2ec4b6">n</tspan><tspan fill="#1d1b26">w</tspan><tspan fill="#ffbe0b">u</tspan><tspan fill="#1d1b26">.</tspan><tspan fill="#1d1b26">d</tspan><tspan fill="#1d1b26">e</tspan><tspan fill="#1d1b26">v</tspan></text>
+  <text x="600" y="258" text-anchor="middle" font-family="'Arial Rounded MT Bold', ui-rounded, 'SF Pro Rounded', 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="30" fill="#6b6878">my personal site · come wiggle some letters</text>
+</svg>

@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme-banner-dark.svg">
+  <img alt="galenwu.dev: my personal site" src=".github/readme-banner-light.svg" width="100%">
+</picture>
+
 # galenwu.dev
 
 My personal site, served at [galenwu.dev](https://galenwu.dev) by GitHub Pages.
