@@ -6,6 +6,7 @@ How the pieces are wired, so a later session doesn't depend on chat history. No 
 - GitHub Pages builds from GitHub Actions (`.github/workflows/deploy-site.yml`), not from a branch.
 - Custom domain `galenwu.dev`, HTTPS enforced. The repository variable `VITE_CONVEX_URL` holds the production Convex URL for the build.
 - DNS is at Squarespace: four `A` records on `@` for GitHub Pages and a `www` CNAME to `waylingu.github.io`.
+- `home.galenwu.dev` is Home Assistant through Nabu Casa remote access: a `home` CNAME and an `_acme-challenge.home` CNAME pointing at the Nabu Casa instance. Set up under Custom domain on the Nabu Casa account page. Don't delete them, or the address and its certificate stop working.
 
 ## Analytics
 - Umami Cloud (free Hobby plan) on `index.html` and `404.html`, limited to the `galenwu.dev` domain so local previews don't count. Cookie-free; visit data is stored by Umami.
